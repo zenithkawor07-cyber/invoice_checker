@@ -32,6 +32,23 @@ def test_parse_amount_rejects_junk(text):
         parse_amount(text)
 
 
+@pytest.mark.parametrize("text", ["1.450,00", "1,45", "12,34,56", "1,4500.00", ",500"])
+def test_parse_amount_rejects_misplaced_commas(text):
+    # BUG-002 regression: these used to parse to plausible but wrong amounts
+    # (e.g. '1,45' -> 145) because every comma was stripped.
+    with pytest.raises(ValueError):
+        parse_amount(text)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("12,500.00", Decimal("12500.00")),
+    ("1,000,000", Decimal("1000000")),
+    ("-1,450.50", Decimal("-1450.50")),
+])
+def test_parse_amount_accepts_proper_thousands(text, expected):
+    assert parse_amount(text) == expected
+
+
 @pytest.mark.parametrize("text, expected", [
     ("2026-11-20", date(2026, 11, 20)),
     ("20/11/2026", date(2026, 11, 20)),

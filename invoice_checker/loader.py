@@ -31,6 +31,9 @@ REQUIRED_INVOICE_COLUMNS = [
 # the export template uses; UK day-first as a fallback for hand-typed rows.
 # Deliberately no US month-first format: 03/04/2026 must not silently become
 # 4 March.
+# 1,450 / 12,500.00 / -1,000,000.5 - groups of exactly three after the first.
+AMOUNT_WITH_THOUSANDS = re.compile(r"^-?\d{1,3}(,\d{3})+(\.\d+)?$")
+
 DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y")
 
 
@@ -74,12 +77,19 @@ def parse_amount(text):
     """
     if text is None:
         return None
-    cleaned = text.strip().replace("£", "").replace(",", "")
+    cleaned = text.strip().replace("£", "").strip()
     if cleaned == "":
         return None
     # Accounting-style negatives: (120.00)
     if cleaned.startswith("(") and cleaned.endswith(")"):
         cleaned = "-" + cleaned[1:-1]
+    # Commas are only allowed as thousands separators in the right places.
+    # Stripping them blindly turned '1,45' (European 1.45) into 145 and
+    # '1.450,00' into 1.45 - wrong amounts that looked valid. See BUG-002.
+    if "," in cleaned:
+        if not AMOUNT_WITH_THOUSANDS.match(cleaned):
+            raise ValueError(f"'{text.strip()}' is not a number (use 1,450.00 or 1450.00)")
+        cleaned = cleaned.replace(",", "")
     try:
         value = Decimal(cleaned)
     except InvalidOperation:
