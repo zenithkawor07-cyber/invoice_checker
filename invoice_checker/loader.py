@@ -6,11 +6,14 @@ work with real Decimals and dates and don't each re-implement cleanup.
 """
 
 import csv
+import logging
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 REQUIRED_INVOICE_COLUMNS = [
     "invoice_number",
@@ -53,7 +56,8 @@ class Invoice:
 
 
 def normalise_header(name):
-    return name.strip().lower().replace(" ", "_")
+    # Strip a stray BOM too, in case a file was concatenated from two exports.
+    return name.replace("\ufeff", "").strip().lower().replace(" ", "_")
 
 
 def normalise_ref(value):
@@ -101,13 +105,26 @@ def _read_csv(path):
     path = Path(path)
     if not path.is_file():
         raise InputFileError(f"File not found: {path}")
-    with path.open(newline="", encoding="utf-8") as fh:
-        reader = csv.DictReader(fh)
-        if reader.fieldnames is None:
-            raise InputFileError(f"{path.name} is empty - there is no header row")
-        reader.fieldnames = [normalise_header(h) for h in reader.fieldnames]
-        rows = list(reader)
-    return reader.fieldnames, rows
+    # utf-8-sig, not utf-8: Excel's "CSV UTF-8" option writes a byte-order mark
+    # at the start of the file. With plain utf-8 it ends up glued to the first
+    # header ("\ufeffinvoice_number") and the column looks missing.
+    # cp1252 is the fallback for Excel's older "CSV (Comma delimited)" save on
+    # Windows, which writes a typed £ as byte 0xA3.
+    for encoding in ("utf-8-sig", "cp1252"):
+        try:
+            with path.open(newline="", encoding=encoding) as fh:
+                reader = csv.DictReader(fh)
+                if reader.fieldnames is None:
+                    raise InputFileError(f"{path.name} is empty - there is no header row")
+                reader.fieldnames = [normalise_header(h) for h in reader.fieldnames]
+                rows = list(reader)
+            if encoding != "utf-8-sig":
+                log.warning("%s is not UTF-8, read it as Windows-1252 (Excel 'CSV (Comma delimited)')", path.name)
+            return reader.fieldnames, rows
+        except UnicodeDecodeError:
+            continue
+    # cp1252 can decode almost anything, so this is close to unreachable.
+    raise InputFileError(f"Can't read {path.name} - save it from Excel as 'CSV UTF-8'")
 
 
 def load_invoices(path):
