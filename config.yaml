@@ -1,0 +1,38 @@
+# Supplier invoice checker settings.
+# Edit values here rather than in the code. No passwords or keys belong in
+# this file - the checker only reads local CSV files.
+
+paths:
+  invoices: data/invoices_sample.csv       # the batch to check (CSV export of the AP sheet)
+  suppliers: data/suppliers.csv            # approved supplier list
+  purchase_orders: data/purchase_orders.csv
+  history: data/processed_history.csv      # invoices already paid/processed, for duplicate checks
+  output_dir: output
+  log_dir: logs
+
+rules:
+  # Net + VAT may differ from gross by this much before we call it wrong.
+  # 0.01 allows for the supplier rounding VAT per line instead of per invoice.
+  total_tolerance: 0.01
+
+  # VAT rates we expect to see (as fractions). UK standard / reduced / zero.
+  vat_rates: [0.20, 0.05, 0.0]
+  # How far the effective rate (vat / net) can drift from an allowed rate.
+  # Per-line rounding on a small invoice moves the rate more than you'd think.
+  vat_rate_tolerance: 0.005
+
+  allowed_currencies: [GBP]
+
+  # Invoices with a gross value at or above this go to REVIEW for manager sign-off.
+  approval_threshold: 5000.00
+
+  # Suppliers sometimes invoice slightly over the PO (delivery charges, price
+  # rounding). Allow this percentage over the remaining PO value before failing.
+  po_overrun_tolerance_pct: 2.0
+
+  # Anything older than this is probably a re-sent copy or a statement line.
+  max_invoice_age_days: 90
+
+output:
+  # Prefix for the results / summary files. A timestamp is added after it.
+  results_prefix: invoice_check
