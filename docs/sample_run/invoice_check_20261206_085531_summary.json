@@ -1,0 +1,23 @@
+{
+  "run_at": "20261206_085531",
+  "as_of": "2026-12-06",
+  "input_file": "/home/user/invoice-checker/data/invoices_sample.csv",
+  "invoices_checked": 10,
+  "counts": {
+    "PASS": 6,
+    "REVIEW": 1,
+    "FAIL": 3
+  },
+  "gross_value": {
+    "PASS": "6950.94",
+    "REVIEW": "8220.00",
+    "FAIL": "675.60"
+  },
+  "issues_by_type": {
+    "NEEDS_APPROVAL": 1,
+    "DUPLICATE_PAID": 1,
+    "TOTAL_MISMATCH": 1,
+    "PO_EXCEEDED": 1,
+    "INACTIVE_SUPPLIER": 1
+  }
+}

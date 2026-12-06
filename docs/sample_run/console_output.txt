@@ -1,0 +1,13 @@
+Checked 10 invoice(s)
+  PASS      6       £6,950.94
+  REVIEW    1       £8,220.00
+  FAIL      3         £675.60
+Most common problems:
+  NEEDS_APPROVAL         1
+  DUPLICATE_PAID         1
+  TOTAL_MISMATCH         1
+  PO_EXCEEDED            1
+  INACTIVE_SUPPLIER      1
+
+Results: /home/user/invoice-checker/output/invoice_check_20261206_085531.csv
+Log:     /home/user/invoice-checker/logs/run_20261206_085531.log

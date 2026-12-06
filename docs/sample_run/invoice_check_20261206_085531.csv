@@ -1,0 +1,11 @@
+﻿row,status,invoice_number,supplier_id,supplier_name,po_number,invoice_date,gross_amount,issue_codes,reasons
+2,PASS,NP-88402,SUP-001,Northfield Packaging Ltd,PO-24101,2026-11-18,1740.00,,
+3,PASS,BW/2026/0533,SUP-002,Brightwater Cleaning Supplies,PO-24102,2026-11-20,374.88,,
+4,REVIEW,HOF-2219,SUP-003,Halden Office Furniture,PO-24103,2026-11-21,8220.00,NEEDS_APPROVAL,"gross 8,220.00 is at or over the 5,000.00 sign-off limit"
+5,PASS,KFS-51244,SUP-004,Kestrel Freight Services,PO-24104,2026-11-24,1056.00,,
+6,PASS,OCW 7791,SUP-006,Oakridge Catering Wholesale,PO-24105,2026-11-25,645.96,,
+7,PASS,PIT-30017,SUP-007,Pennant IT Hardware,PO-24106,2026-11-26,2878.80,,
+8,PASS,NP-88417,SUP-001,Northfield Packaging Ltd,PO-24107,2026-11-27,255.30,,
+9,FAIL,BW/2026/0412,SUP-002,Brightwater Cleaning Supplies,PO-24102,2026-10-21,225.60,DUPLICATE_PAID,invoice BW/2026/0412 from SUP-002 has already been processed
+10,FAIL,KFS-51302,SUP-004,Kestrel Freight Services,PO-24104,2026-11-28,186.00,TOTAL_MISMATCH PO_EXCEEDED,"net 140.00 + VAT 28.00 = 168.00, but gross is 186.00 (off by 18.00) | net 140.00 is more than the 20.00 left on PO PO-24104 (880.00 already claimed earlier in this file)"
+11,FAIL,MPL-1104,SUP-005,Marlow Print & Label,PO-24108,2026-11-29,264.00,INACTIVE_SUPPLIER,supplier SUP-005 (Marlow Print & Label) is marked inactive
