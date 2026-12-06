@@ -78,7 +78,12 @@ def main(argv=None):
     invoice_path = Path(args.input) if args.input else cfg.invoices
     log.info("invoice_checker %s starting", __version__)
     log.info("config=%s input=%s as_of=%s", cfg.source, invoice_path, as_of)
-    log.info("rules: %s", cfg.rules)
+    r = cfg.rules
+    log.info("rules: total_tolerance=%s vat_rates=%s vat_rate_tolerance=%s currencies=%s "
+             "approval_threshold=%s po_overrun_pct=%s max_age_days=%s",
+             r.total_tolerance, [str(v) for v in r.vat_rates], r.vat_rate_tolerance,
+             r.allowed_currencies, r.approval_threshold, r.po_overrun_tolerance_pct,
+             r.max_invoice_age_days)
 
     try:
         suppliers = load_suppliers(cfg.suppliers)
