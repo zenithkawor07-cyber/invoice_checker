@@ -1,0 +1,18 @@
+flowchart TD
+    A([Invoice PDF arrives by email]) --> B[Clerk keys header details into invoice spreadsheet]
+    B --> C[Export sheet to CSV into data folder]
+    C --> D[Run: python -m invoice_checker]
+    D --> E[Load config.yaml<br/>supplier list, PO list, history]
+    E --> F{Input file readable<br/>and has required columns?}
+    F -- No --> G[Stop with plain-English error<br/>written to log]
+    F -- Yes --> H[For each invoice row]
+    H --> I[Run checks:<br/>fields, supplier, duplicate,<br/>totals, VAT rate, PO, dates, threshold]
+    I --> J{Result}
+    J -- FAIL --> K[Record reasons]
+    J -- REVIEW --> K
+    J -- PASS --> L[Record pass]
+    K --> M[Write results CSV,<br/>summary and log]
+    L --> M
+    M --> N[Clerk works only the FAIL / REVIEW rows]
+    N --> O[Passed rows + reviewed rows<br/>go to finance manager]
+    O --> P([Manager approves payment run])

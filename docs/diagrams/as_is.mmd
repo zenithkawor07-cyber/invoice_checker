@@ -1,0 +1,26 @@
+flowchart TD
+    A([Invoice PDF arrives by email]) --> B[Clerk keys header details into invoice spreadsheet]
+    B --> C{Payment run this week?}
+    C -- No --> A
+    C -- Yes --> D[Open next row]
+    D --> E[Open supplier list<br/>search for supplier]
+    E --> F{Approved and active?}
+    F -- No --> X[Highlight yellow<br/>email procurement]
+    F -- Yes --> G[Search current + last month tabs<br/>for same invoice number]
+    G --> H{Duplicate found?}
+    H -- Yes --> X
+    H -- No --> I[Calculator: net + VAT = gross?<br/>VAT rate looks right?]
+    I --> J{Totals OK?}
+    J -- No --> X
+    J -- Yes --> K[Open PO export<br/>find PO, compare supplier and amount]
+    K --> L{PO matches?}
+    L -- No --> X
+    L -- Yes --> M[Eyeball invoice and due dates]
+    M --> N{Dates OK?}
+    N -- No --> X
+    N -- Yes --> O[Leave row unhighlighted]
+    X --> P{More rows?}
+    O --> P
+    P -- Yes --> D
+    P -- No --> Q[Email clean rows to finance manager<br/>clerk remembers to mention large ones]
+    Q --> R([Manager approves payment run])
