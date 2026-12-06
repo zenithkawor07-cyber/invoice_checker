@@ -69,6 +69,6 @@ def summarise(results):
     return {
         "invoices_checked": len(results),
         "counts": counts,
-        "gross_value": {k: str(v) for k, v in value.items()},
+        "gross_value": {k: str(v.quantize(Decimal("0.01"))) for k, v in value.items()},
         "issues_by_type": dict(sorted(by_code.items(), key=lambda kv: -kv[1])),
     }

@@ -16,6 +16,14 @@ from decimal import Decimal
 FAIL = "FAIL"
 REVIEW = "REVIEW"
 
+PENNY = Decimal("0.01")
+
+
+def money(value):
+    """5000.0 -> '5,000.00'. Messages get read by finance staff, so amounts
+    should look like amounts, whatever precision the input had."""
+    return f"{value.quantize(PENNY):,}"
+
 
 @dataclass
 class Issue:
@@ -95,7 +103,7 @@ def check_amounts(inv, ctx):
     diff = abs((net + vat) - gross)
     if diff > ctx.rules.total_tolerance:
         issues.append(Issue(FAIL, "TOTAL_MISMATCH",
-                            f"net {net} + VAT {vat} = {net + vat}, but gross is {gross} (off by {diff})"))
+                            f"net {money(net)} + VAT {money(vat)} = {money(net + vat)}, but gross is {money(gross)} (off by {money(diff)})"))
     return issues
 
 
@@ -138,9 +146,9 @@ def check_purchase_order(inv, ctx):
     ctx.po_used_in_batch[inv.po_number] = already + inv.net_amount
 
     if inv.net_amount > remaining + allowance:
-        note = f" ({already} already claimed earlier in this file)" if already else ""
+        note = f" ({money(already)} already claimed earlier in this file)" if already else ""
         return [Issue(FAIL, "PO_EXCEEDED",
-                      f"net {inv.net_amount} is more than the {remaining} left on PO {inv.po_number}{note}")]
+                      f"net {money(inv.net_amount)} is more than the {money(remaining)} left on PO {inv.po_number}{note}")]
     return []
 
 
@@ -164,7 +172,7 @@ def check_dates(inv, ctx):
 def check_approval_threshold(inv, ctx):
     if inv.gross_amount is not None and inv.gross_amount >= ctx.rules.approval_threshold:
         return [Issue(REVIEW, "NEEDS_APPROVAL",
-                      f"gross {inv.gross_amount} is at or over the {ctx.rules.approval_threshold} sign-off limit")]
+                      f"gross {money(inv.gross_amount)} is at or over the {money(ctx.rules.approval_threshold)} sign-off limit")]
     return []
 
 

@@ -2,6 +2,7 @@
 
 import csv
 import json
+from decimal import Decimal
 from pathlib import Path
 
 RESULT_COLUMNS = [
@@ -44,12 +45,13 @@ def write_summary_json(summary, meta, path):
 
 
 def format_summary_text(summary):
-    c, v = summary["counts"], summary["gross_value"]
+    c = summary["counts"]
+    v = {k: f"{Decimal(x):,}" for k, x in summary["gross_value"].items()}
     lines = [
         f"Checked {summary['invoices_checked']} invoice(s)",
-        f"  PASS   {c['PASS']:>4}   £{v['PASS']}",
-        f"  REVIEW {c['REVIEW']:>4}   £{v['REVIEW']}",
-        f"  FAIL   {c['FAIL']:>4}   £{v['FAIL']}",
+        f"  PASS   {c['PASS']:>4}   {'£' + v['PASS']:>13}",
+        f"  REVIEW {c['REVIEW']:>4}   {'£' + v['REVIEW']:>13}",
+        f"  FAIL   {c['FAIL']:>4}   {'£' + v['FAIL']:>13}",
     ]
     if summary["issues_by_type"]:
         lines.append("Most common problems:")
