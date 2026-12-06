@@ -149,3 +149,12 @@ def test_ac1_300_invoices_under_10_seconds(run, tmp_path):
     _, rows, _ = run(path)
     assert time.perf_counter() - start < 10
     assert len(rows) == 300
+
+
+def test_unwritable_output_folder_exits_2(run, tmp_path, capsys):
+    # A file sitting where the output folder should be makes mkdir fail,
+    # same as a read-only share would.
+    (tmp_path / "output").write_text("not a folder")
+    code, _, _ = run(DATA / "invoices_sample.csv")
+    assert code == 2
+    assert "Traceback" not in capsys.readouterr().err

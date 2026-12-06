@@ -110,12 +110,18 @@ def main(argv=None):
     results = check_batch(invoices, ctx)
     summary = summarise(results)
 
-    results_path = write_results_csv(results, cfg.output_dir / f"{cfg.results_prefix}_{stamp}.csv")
-    summary_path = write_summary_json(
-        summary,
-        {"run_at": stamp, "as_of": as_of.isoformat(), "input_file": str(invoice_path)},
-        cfg.output_dir / f"{cfg.results_prefix}_{stamp}_summary.json",
-    )
+    try:
+        results_path = write_results_csv(results, cfg.output_dir / f"{cfg.results_prefix}_{stamp}.csv")
+        summary_path = write_summary_json(
+            summary,
+            {"run_at": stamp, "as_of": as_of.isoformat(), "input_file": str(invoice_path)},
+            cfg.output_dir / f"{cfg.results_prefix}_{stamp}_summary.json",
+        )
+    except OSError as exc:
+        # Read-only folder, network drive dropped, disk full: say where, not a traceback.
+        log.error("Couldn't write results to %s: %s", cfg.output_dir, exc)
+        print(f"See log: {log_file}", file=sys.stderr)
+        return 2
     log.info("results written to %s and %s", results_path, summary_path)
 
     print(format_summary_text(summary))
