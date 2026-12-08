@@ -7,3 +7,9 @@ venv/
 # run artefacts - regenerated every time the checker runs
 output/
 logs/
+
+# Local environments
+venv/
+.pytest_cache/
+__pycache__/
+*.pyc
