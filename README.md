@@ -1,5 +1,11 @@
 # Supplier Invoice Checker
 
+
+**Author:** Zenith Kawor  
+**Module:** System Automation (CYS403/BCO403) — December 2026  
+**Repository:** https://github.com/zenithkawor07-cyber/invoice_checker  
+
+
 Checks a batch of supplier invoices before the payment run and tells you which ones are fine, which need a second look, and which shouldn't be paid yet, with the reason in plain English.
 
 It does the lookups you'd otherwise do by hand: approved supplier list, purchase orders, previously paid invoices, VAT and totals, and dates. It **does not** pay, approve or change anything. It only reads your files and writes a report.
@@ -55,6 +61,9 @@ In the terminal, type `cd ` (with a space after it), then drag the `invoice-chec
 | Windows | Mac / Linux |
 |---|---|
 | `py -m pip install -r requirements.txt` | `python3 -m pip install -r requirements.txt` |
+
+*(Tip: on Mac/Linux, it is good practice to create a virtual environment first using `python3 -m venv venv && source venv/bin/activate` before installing.)*
+
 
 You'll see a few lines of download messages ending in "Successfully installed…". You only do this once.
 
@@ -283,3 +292,8 @@ Write a function in `rules.py` that takes `(invoice, ctx)` and returns a list of
 - Reference files are a snapshot; results are only as current as the last export.
 - PO usage within a batch is claimed even by invoices that fail other checks. This is deliberately cautious, but it can cause a knock-on `PO_EXCEEDED` on a later row; fix the first failure and re-run.
 - Duplicate detection matches supplier + invoice number exactly (after ignoring case and spaces). A supplier re-issuing the same invoice under a new number won't be caught.
+
+### Developer Notes
+
+Building this taught me that real spreadsheet exports rarely behave cleanly. Two edge cases caught me out during testing: Excel saving CSVs with a hidden UTF-8 BOM character (which broke column matching on `invoice_number`), and European-style decimal commas like `1,45` being misread as `145` when commas were stripped naively. Fixing both with explicit encoding fallbacks and a strict thousands-separator regex made the loader much safer than relying on automatic type guessing.
+
